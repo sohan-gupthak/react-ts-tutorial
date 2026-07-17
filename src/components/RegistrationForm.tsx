@@ -1,4 +1,4 @@
-import { ChangeEvent, FocusEvent, FormEvent, useState } from "react";
+import { ChangeEvent, FormEvent, useState } from "react";
 import {
   RegistrationFormData,
   RegistrationFormErrors,
@@ -86,44 +86,47 @@ const RegistrationForm = () => {
     return newErrors;
   };
 
-  const handleBlur = (
-    event: FocusEvent<
-      HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-    >,
-  ) => {
-    const { name } = event.target;
-    setTouched((prev) => ({ ...prev, [name]: true }));
-    const error = validateSingleField(
-      name as keyof RegistrationFormData,
-      formData,
-    );
-    setErrors((prev) => ({ ...prev, [name]: error }));
-  };
-
   const handleChange = (
-    event: ChangeEvent<
-      HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-    >,
+    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
   ) => {
-    const { name, value, type } = event.target;
+    const { name, value, type } = e.target;
+
     const fieldValue =
-      type === "checkbox" ? (event.target as HTMLInputElement).checked : value;
-    const updatedData = { ...formData, [name]: fieldValue };
+      type === "checkbox" ? (e.target as HTMLInputElement).checked : value;
+
+    const updatedData = {
+      ...formData,
+      [name]: fieldValue,
+    };
+
     setFormData(updatedData);
 
-    // Live updates errors
-    if (touched[name as keyof RegistrationFormData]) {
-      const error = validateSingleField(
-        name as keyof RegistrationFormData,
-        formData,
-      );
-      setErrors((prev) => ({ ...prev, [name]: error }));
-    }
+    setTouched((prev) => ({
+      ...prev,
+      [name]: true,
+    }));
 
-    // Keep confirmPassword in sync whenever password changes after
-    if (name == "password" && touched.confirmPassword) {
-      const error = validateConfirmPassword(value, updatedData.confirmPassword);
-      setErrors((prev) => ({ ...prev, confirmPassword: error }));
+    const error = validateSingleField(
+      name as keyof RegistrationFormData,
+      updatedData,
+    );
+
+    setErrors((prev) => ({
+      ...prev,
+      [name]: error,
+    }));
+
+    // Revalidate confirm password whenever password changes
+    if (name === "password") {
+      const confirmError = validateConfirmPassword(
+        updatedData.password,
+        updatedData.confirmPassword,
+      );
+
+      setErrors((prev) => ({
+        ...prev,
+        confirmPassword: confirmError,
+      }));
     }
   };
 
@@ -133,16 +136,6 @@ const RegistrationForm = () => {
 
     const newErrors = validateForm(formData);
     setErrors(newErrors);
-
-    // Mark every field touched so all errors render, even for fields
-    // the user never clicked into.
-    const allTouched = (
-      Object.keys(formData) as (keyof RegistrationFormData)[]
-    ).reduce(
-      (acc, key) => ({ ...acc, [key]: true }),
-      {} as RegistrationFormTouched,
-    );
-    setTouched(allTouched);
 
     if (Object.keys(newErrors).length === 0) {
       console.log("Form submitted:", formData);
@@ -157,6 +150,7 @@ const RegistrationForm = () => {
     Boolean(touched[field] && errors[field]);
   const isValid = (field: keyof RegistrationFormData) =>
     Boolean(touched[field] && !errors[field]);
+  const isFormValid = Object.keys(validateForm(formData)).length === 0;
 
   return (
     <div className="container my-5" style={{ maxWidth: "700px" }}>
@@ -180,7 +174,6 @@ const RegistrationForm = () => {
             className={`form-control ${isInvalid("fullName") ? "is-invalid" : isValid("fullName") ? "is-valid" : ""}`} // TODO: complete styling for error, success
             value={formData.fullName}
             onChange={handleChange}
-            onBlur={handleBlur}
             placeholder="Sohan Guptha"
           />
           {isValid("fullName") && (
@@ -198,7 +191,6 @@ const RegistrationForm = () => {
             className={`form-control ${isInvalid("email") ? "is-invalid" : isValid("email") ? "is-valid" : ""}`}
             value={formData.email}
             onChange={handleChange}
-            onBlur={handleBlur}
             placeholder="example@gmail.com"
           />
           {isInvalid("email") && (
@@ -218,7 +210,6 @@ const RegistrationForm = () => {
             className={`form-control ${isInvalid("username") ? "is-invalid" : isValid("username") ? "is-valid" : ""}`}
             value={formData.username}
             onChange={handleChange}
-            onBlur={handleBlur}
             placeholder="john_doe123"
           />
           {isInvalid("username") && (
@@ -238,7 +229,6 @@ const RegistrationForm = () => {
             className={`form-control ${isInvalid("password") ? "is-invalid" : isValid("password") ? "is-valid" : ""}`}
             value={formData.password}
             onChange={handleChange}
-            onBlur={handleBlur}
             placeholder="••••••••"
           />
           {isInvalid("password") && (
@@ -258,7 +248,6 @@ const RegistrationForm = () => {
             className={`form-control ${isInvalid("confirmPassword") ? "is-invalid" : isValid("confirmPassword") ? "is-valid" : ""}`}
             value={formData.confirmPassword}
             onChange={handleChange}
-            onBlur={handleBlur}
             placeholder="••••••••"
           />
           {isInvalid("confirmPassword") && (
@@ -278,7 +267,6 @@ const RegistrationForm = () => {
             className={`form-control ${isInvalid("phone") ? "is-invalid" : isValid("phone") ? "is-valid" : ""}`}
             value={formData.phone}
             onChange={handleChange}
-            onBlur={handleBlur}
             placeholder="9876543210"
           />
           {isInvalid("phone") && (
@@ -298,7 +286,6 @@ const RegistrationForm = () => {
             className={`form-control ${isInvalid("experience") ? "is-invalid" : isValid("experience") ? "is-valid" : ""}`}
             value={formData.experience}
             onChange={handleChange}
-            onBlur={handleBlur}
             placeholder="2"
             min={0}
             max={50}
@@ -320,7 +307,6 @@ const RegistrationForm = () => {
             className={`form-control ${isInvalid("dob") ? "is-invalid" : isValid("dob") ? "is-valid" : ""}`}
             value={formData.dob}
             onChange={handleChange}
-            onBlur={handleBlur}
           />
           {isInvalid("dob") && (
             <div className="invalid-feedback">{errors.dob}</div>
@@ -340,7 +326,6 @@ const RegistrationForm = () => {
                 className={`form-check-input ${isInvalid("gender") ? "is-invalid" : ""}`}
                 checked={formData.gender === option}
                 onChange={handleChange}
-                onBlur={handleBlur}
               />
               <label className="form-check-label" htmlFor={`gender-${option}`}>
                 {option}
@@ -363,7 +348,6 @@ const RegistrationForm = () => {
             className={`form-select ${isInvalid("country") ? "is-invalid" : isValid("country") ? "is-valid" : ""}`}
             value={formData.country}
             onChange={handleChange}
-            onBlur={handleBlur}
           >
             <option value="">-- Select Country --</option>
             <option value="India">India</option>
@@ -389,7 +373,6 @@ const RegistrationForm = () => {
             className={`form-control ${isInvalid("bio") ? "is-invalid" : isValid("bio") ? "is-valid" : ""}`}
             value={formData.bio}
             onChange={handleChange}
-            onBlur={handleBlur}
             placeholder="Tell us about yourself (10-500 characters)"
           />
           {isInvalid("bio") && (
@@ -406,7 +389,6 @@ const RegistrationForm = () => {
             className={`form-check-input ${isInvalid("agreeToTerms") ? "is-invalid" : ""}`}
             checked={formData.agreeToTerms}
             onChange={handleChange}
-            onBlur={handleBlur}
           />
           <label className="form-check-label" htmlFor="agreeToTerms">
             I agree to the terms and conditions
@@ -418,7 +400,11 @@ const RegistrationForm = () => {
           )}
         </div>
 
-        <button type="submit" className="btn btn-primary w-100">
+        <button
+          type="submit"
+          className="btn btn-primary"
+          disabled={!isFormValid}
+        >
           Submit
         </button>
       </form>
