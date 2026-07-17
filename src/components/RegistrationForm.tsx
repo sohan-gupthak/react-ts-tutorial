@@ -2,7 +2,6 @@ import { ChangeEvent, FormEvent, useState } from "react";
 import {
   RegistrationFormData,
   RegistrationFormErrors,
-  RegistrationFormTouched,
 } from "../types/form.types";
 import {
   validateFullName,
@@ -38,7 +37,6 @@ const RegistrationForm = () => {
   const [formData, setFormData] =
     useState<RegistrationFormData>(initialFormData);
   const [errors, setErrors] = useState<RegistrationFormErrors>({});
-  const [touched, setTouched] = useState<RegistrationFormTouched>({});
   const [submitSuccess, setSubmitSuccess] = useState<boolean>(false);
 
   const validateSingleField = (
@@ -101,11 +99,6 @@ const RegistrationForm = () => {
 
     setFormData(updatedData);
 
-    setTouched((prev) => ({
-      ...prev,
-      [name]: true,
-    }));
-
     const error = validateSingleField(
       name as keyof RegistrationFormData,
       updatedData,
@@ -141,15 +134,10 @@ const RegistrationForm = () => {
       console.log("Form submitted:", formData);
       setSubmitSuccess(true);
       setFormData(initialFormData);
-      setTouched({});
       setErrors({});
     }
   };
 
-  const isInvalid = (field: keyof RegistrationFormData) =>
-    Boolean(touched[field] && errors[field]);
-  const isValid = (field: keyof RegistrationFormData) =>
-    Boolean(touched[field] && !errors[field]);
   const isFormValid = Object.keys(validateForm(formData)).length === 0;
 
   return (
@@ -171,12 +159,12 @@ const RegistrationForm = () => {
             type="text"
             id="fullName"
             name="fullName"
-            className={`form-control ${isInvalid("fullName") ? "is-invalid" : isValid("fullName") ? "is-valid" : ""}`} // TODO: complete styling for error, success
+            className={`form-control ${errors.fullName ? "is-invalid" : formData.fullName ? "is-valid" : ""}`} // TODO: complete styling for error, success
             value={formData.fullName}
             onChange={handleChange}
             placeholder="Sohan Guptha"
           />
-          {isValid("fullName") && (
+          {errors.fullName && (
             <div className="invalid-feedback">{errors.fullName}</div>
           )}
         </div>
@@ -188,12 +176,12 @@ const RegistrationForm = () => {
             type="email"
             id="email"
             name="email"
-            className={`form-control ${isInvalid("email") ? "is-invalid" : isValid("email") ? "is-valid" : ""}`}
+            className={`form-control ${errors.email ? "is-invalid" : formData.email ? "is-valid" : ""}`}
             value={formData.email}
             onChange={handleChange}
             placeholder="example@gmail.com"
           />
-          {isInvalid("email") && (
+          {errors.email && (
             <div className="invalid-feedback">{errors.email}</div>
           )}
         </div>
@@ -207,12 +195,12 @@ const RegistrationForm = () => {
             type="text"
             id="username"
             name="username"
-            className={`form-control ${isInvalid("username") ? "is-invalid" : isValid("username") ? "is-valid" : ""}`}
+            className={`form-control ${errors.username ? "is-invalid" : formData.username ? "is-valid" : ""}`}
             value={formData.username}
             onChange={handleChange}
             placeholder="john_doe123"
           />
-          {isInvalid("username") && (
+          {errors.username && (
             <div className="invalid-feedback">{errors.username}</div>
           )}
         </div>
@@ -226,12 +214,12 @@ const RegistrationForm = () => {
             type="password"
             id="password"
             name="password"
-            className={`form-control ${isInvalid("password") ? "is-invalid" : isValid("password") ? "is-valid" : ""}`}
+            className={`form-control ${errors.password ? "is-invalid" : formData.password ? "is-valid" : ""}`}
             value={formData.password}
             onChange={handleChange}
             placeholder="••••••••"
           />
-          {isInvalid("password") && (
+          {errors.password && (
             <div className="invalid-feedback">{errors.password}</div>
           )}
         </div>
@@ -245,12 +233,12 @@ const RegistrationForm = () => {
             type="password"
             id="confirmPassword"
             name="confirmPassword"
-            className={`form-control ${isInvalid("confirmPassword") ? "is-invalid" : isValid("confirmPassword") ? "is-valid" : ""}`}
+            className={`form-control ${errors.confirmPassword ? "is-invalid" : formData.confirmPassword ? "is-valid" : ""}`}
             value={formData.confirmPassword}
             onChange={handleChange}
             placeholder="••••••••"
           />
-          {isInvalid("confirmPassword") && (
+          {errors.confirmPassword && (
             <div className="invalid-feedback">{errors.confirmPassword}</div>
           )}
         </div>
@@ -264,12 +252,12 @@ const RegistrationForm = () => {
             type="tel"
             id="phone"
             name="phone"
-            className={`form-control ${isInvalid("phone") ? "is-invalid" : isValid("phone") ? "is-valid" : ""}`}
+            className={`form-control ${errors.phone ? "is-invalid" : formData.phone ? "is-valid" : ""}`}
             value={formData.phone}
             onChange={handleChange}
             placeholder="9876543210"
           />
-          {isInvalid("phone") && (
+          {errors.phone && (
             <div className="invalid-feedback">{errors.phone}</div>
           )}
         </div>
@@ -283,14 +271,14 @@ const RegistrationForm = () => {
             type="number"
             id="experience"
             name="experience"
-            className={`form-control ${isInvalid("experience") ? "is-invalid" : isValid("experience") ? "is-valid" : ""}`}
+            className={`form-control ${errors.experience ? "is-invalid" : formData.experience ? "is-valid" : ""}`}
             value={formData.experience}
             onChange={handleChange}
             placeholder="2"
             min={0}
             max={50}
           />
-          {isInvalid("experience") && (
+          {errors.experience && (
             <div className="invalid-feedback">{errors.experience}</div>
           )}
         </div>
@@ -304,13 +292,11 @@ const RegistrationForm = () => {
             type="date"
             id="dob"
             name="dob"
-            className={`form-control ${isInvalid("dob") ? "is-invalid" : isValid("dob") ? "is-valid" : ""}`}
+            className={`form-control ${errors.dob ? "is-invalid" : formData.dob ? "is-valid" : ""}`}
             value={formData.dob}
             onChange={handleChange}
           />
-          {isInvalid("dob") && (
-            <div className="invalid-feedback">{errors.dob}</div>
-          )}
+          {errors.dob && <div className="invalid-feedback">{errors.dob}</div>}
         </div>
 
         {/* Gender — radio */}
@@ -323,7 +309,7 @@ const RegistrationForm = () => {
                 id={`gender-${option}`}
                 name="gender"
                 value={option}
-                className={`form-check-input ${isInvalid("gender") ? "is-invalid" : ""}`}
+                className={`form-check-input ${errors.gender ? "is-invalid" : ""}`}
                 checked={formData.gender === option}
                 onChange={handleChange}
               />
@@ -332,7 +318,7 @@ const RegistrationForm = () => {
               </label>
             </div>
           ))}
-          {isInvalid("gender") && (
+          {errors.gender && (
             <div className="invalid-feedback d-block">{errors.gender}</div>
           )}
         </div>
@@ -345,7 +331,7 @@ const RegistrationForm = () => {
           <select
             id="country"
             name="country"
-            className={`form-select ${isInvalid("country") ? "is-invalid" : isValid("country") ? "is-valid" : ""}`}
+            className={`form-select ${errors.country ? "is-invalid" : formData.country ? "is-valid" : ""}`}
             value={formData.country}
             onChange={handleChange}
           >
@@ -356,7 +342,7 @@ const RegistrationForm = () => {
             <option value="Canada">Canada</option>
             <option value="Australia">Australia</option>
           </select>
-          {isInvalid("country") && (
+          {errors.country && (
             <div className="invalid-feedback">{errors.country}</div>
           )}
         </div>
@@ -370,14 +356,12 @@ const RegistrationForm = () => {
             id="bio"
             name="bio"
             rows={3}
-            className={`form-control ${isInvalid("bio") ? "is-invalid" : isValid("bio") ? "is-valid" : ""}`}
+            className={`form-control ${errors.bio ? "is-invalid" : formData.bio ? "is-valid" : ""}`}
             value={formData.bio}
             onChange={handleChange}
             placeholder="Tell us about yourself (10-500 characters)"
           />
-          {isInvalid("bio") && (
-            <div className="invalid-feedback">{errors.bio}</div>
-          )}
+          {errors.bio && <div className="invalid-feedback">{errors.bio}</div>}
         </div>
 
         {/* Terms — checkbox */}
@@ -386,14 +370,14 @@ const RegistrationForm = () => {
             type="checkbox"
             id="agreeToTerms"
             name="agreeToTerms"
-            className={`form-check-input ${isInvalid("agreeToTerms") ? "is-invalid" : ""}`}
+            className={`form-check-input ${errors.agreeToTerms ? "is-invalid" : ""}`}
             checked={formData.agreeToTerms}
             onChange={handleChange}
           />
           <label className="form-check-label" htmlFor="agreeToTerms">
             I agree to the terms and conditions
           </label>
-          {isInvalid("agreeToTerms") && (
+          {errors.agreeToTerms && (
             <div className="invalid-feedback d-block">
               {errors.agreeToTerms}
             </div>
